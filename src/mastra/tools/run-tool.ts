@@ -20,5 +20,6 @@ export async function runTool<Input, Output>(
 			`Tool "${tool.id}" failed: ${isValidationError(result) ? result.message : "no output"}`,
 		);
 	}
-	return result as Exclude<Output, undefined | { error: true }>;
+	// biome-ignore lint/suspicious/noConfusingVoidType: Mastra's return type includes void.
+	return result as Exclude<Output, void | { error: true }>;
 }
