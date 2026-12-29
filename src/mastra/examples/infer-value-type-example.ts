@@ -1,5 +1,5 @@
-import { RuntimeContext } from "@mastra/core/runtime-context";
 import { inferValueTypeTool } from "../tools/infer-value-type";
+import { runTool } from "../tools/run-tool";
 
 /**
  * Example: Using value type inference for crawling decisions
@@ -21,10 +21,7 @@ async function demonstrateValueTypeInference() {
 		"https://preview.redd.it/thumb.jpg",
 	];
 
-	const urlResult = await inferValueTypeTool.execute({
-		context: { samples: urlSamples },
-		runtimeContext: new RuntimeContext(),
-	});
+	const urlResult = await runTool(inferValueTypeTool, { samples: urlSamples });
 
 	console.log(`   Type: ${urlResult.zodType}`);
 	console.log(`   Confidence: ${urlResult.confidence}`);
@@ -37,9 +34,8 @@ async function demonstrateValueTypeInference() {
 
 	const scoreSamples = [42, 1234, 7, 89, 5, 128];
 
-	const scoreResult = await inferValueTypeTool.execute({
-		context: { samples: scoreSamples },
-		runtimeContext: new RuntimeContext(),
+	const scoreResult = await runTool(inferValueTypeTool, {
+		samples: scoreSamples,
 	});
 
 	console.log(`   Type: ${scoreResult.zodType}`);
@@ -51,9 +47,8 @@ async function demonstrateValueTypeInference() {
 
 	const countSamples = [0, 5, 12, 0, 3, 1, 0];
 
-	const countResult = await inferValueTypeTool.execute({
-		context: { samples: countSamples },
-		runtimeContext: new RuntimeContext(),
+	const countResult = await runTool(inferValueTypeTool, {
+		samples: countSamples,
 	});
 
 	console.log(`   Type: ${countResult.zodType}`);

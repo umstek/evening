@@ -77,22 +77,20 @@ Infers Zod schema for **primitive/leaf values only** (strings, numbers, booleans
 **Usage Example:**
 
 ```typescript
-import { inferValueTypeTool } from './tools/infer-value-type';
+import { inferValueTypeTool } from "./tools/infer-value-type";
+import { runTool } from "./tools/run-tool";
 
 // Found URLs in JSON - should we download them?
-const result = await inferValueTypeTool.execute({
-  context: {
-    samples: [
-      "https://i.redd.it/abc.jpg",
-      "https://v.redd.it/def.mp4",
-      "https://i.redd.it/ghi.png"
-    ]
-  },
-  runtimeContext: new RuntimeContext()
+const result = await runTool(inferValueTypeTool, {
+	samples: [
+		"https://i.redd.it/abc.jpg",
+		"https://v.redd.it/def.mp4",
+		"https://i.redd.it/ghi.png",
+	],
 });
 
-console.log(result.zodType);      // "z.string().url()"
-console.log(result.confidence);   // "medium"
+console.log(result.zodType); // "z.string().url()"
+console.log(result.confidence); // "medium"
 // → These are URLs! Download and check MIME type
 ```
 

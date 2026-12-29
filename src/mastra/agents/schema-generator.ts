@@ -10,6 +10,7 @@ import { typescriptToZodTool } from "../tools/typescript-to-zod";
  */
 export function createSchemaGeneratorAgent(model: MastraModelConfig) {
 	return new Agent({
+		id: "schema-generator",
 		name: "schema-generator",
 		instructions: `You are a helpful assistant that generates Zod schemas from TypeScript interfaces.
 

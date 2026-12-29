@@ -219,8 +219,8 @@ export const typescriptToZodTool = createTool({
 			.describe("The refined TypeScript interface based on sample data"),
 		interfaceName: z.string().describe("The extracted interface name"),
 	}),
-	execute: async ({ context }) => {
-		const { interfaceString, sampleData } = context;
+	execute: async (input) => {
+		const { interfaceString, sampleData } = input;
 
 		try {
 			const { name } = parseTypeScriptInterface(interfaceString);

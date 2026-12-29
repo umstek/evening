@@ -1,4 +1,4 @@
-import { RuntimeContext } from "@mastra/core/runtime-context";
+import { runTool } from "../tools/run-tool";
 import { typescriptToZodTool } from "../tools/typescript-to-zod";
 
 /**
@@ -80,12 +80,9 @@ interface RedditPost {
 		},
 	];
 
-	const postResult = await typescriptToZodTool.execute({
-		context: {
-			interfaceString: postInterface,
-			sampleData: postSamples,
-		},
-		runtimeContext: new RuntimeContext(),
+	const postResult = await runTool(typescriptToZodTool, {
+		interfaceString: postInterface,
+		sampleData: postSamples,
 	});
 
 	console.log(postResult.zodSchema);
@@ -151,12 +148,9 @@ interface RedditComment {
 		},
 	];
 
-	const commentResult = await typescriptToZodTool.execute({
-		context: {
-			interfaceString: commentInterface,
-			sampleData: commentSamples,
-		},
-		runtimeContext: new RuntimeContext(),
+	const commentResult = await runTool(typescriptToZodTool, {
+		interfaceString: commentInterface,
+		sampleData: commentSamples,
 	});
 
 	console.log(commentResult.zodSchema);

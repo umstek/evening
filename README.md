@@ -37,14 +37,14 @@ Evening is a crawler/scraper that:
 
 ## Available Commands
 
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Run the Reddit scraper example |
-| `bun run lint` | Check code quality with Biome |
-| `bun run lint:fix` | Auto-fix linting issues |
-| `bun run format` | Format code with Biome |
-| `bun run db:init` | Initialize database |
-| `bun run db:inspect` | Inspect cached content |
+| Command              | Description                    |
+| -------------------- | ------------------------------ |
+| `bun run dev`        | Run the Reddit scraper example |
+| `bun run lint`       | Check code quality with Biome  |
+| `bun run lint:fix`   | Auto-fix linting issues        |
+| `bun run format`     | Format code with Biome         |
+| `bun run db:init`    | Initialize database            |
+| `bun run db:inspect` | Inspect cached content         |
 
 ## Architecture
 

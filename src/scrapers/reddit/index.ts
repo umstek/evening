@@ -374,11 +374,11 @@ if (import.meta.main) {
 	main();
 }
 
-export { Reddit };
 export type {
-	GetPostParams,
-	GetMediaParams,
-	MediaMetadata,
 	GalleryItem,
+	GetMediaParams,
+	GetPostParams,
+	MediaMetadata,
 	VideoMetadata,
 };
+export { Reddit };

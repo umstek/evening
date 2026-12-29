@@ -1,5 +1,5 @@
-import { RuntimeContext } from "@mastra/core/runtime-context";
 import { inferValueTypeTool } from "../tools/infer-value-type";
+import { runTool } from "../tools/run-tool";
 
 /**
  * Example: Demonstrates the value type inference tool
@@ -43,10 +43,7 @@ async function demonstrateInferValueType() {
 	];
 
 	for (const test of tests) {
-		const result = await inferValueTypeTool.execute({
-			context: { samples: test.samples },
-			runtimeContext: new RuntimeContext(),
-		});
+		const result = await runTool(inferValueTypeTool, { samples: test.samples });
 
 		const passed = result.zodType === test.expected;
 		const icon = passed ? "✅" : "❌";

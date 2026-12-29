@@ -1,4 +1,4 @@
-import { RuntimeContext } from "@mastra/core/runtime-context";
+import { runTool } from "../tools/run-tool";
 import { typescriptToZodTool } from "../tools/typescript-to-zod";
 
 /**
@@ -67,12 +67,9 @@ interface RedditPost {
 	];
 
 	try {
-		const result = await typescriptToZodTool.execute({
-			context: {
-				interfaceString,
-				sampleData,
-			},
-			runtimeContext: new RuntimeContext(),
+		const result = await runTool(typescriptToZodTool, {
+			interfaceString,
+			sampleData,
 		});
 
 		console.log("✅ Success!");

@@ -104,8 +104,8 @@ export const inferValueTypeTool = createTool({
 				"Confidence level based on sample size and consistency (high: 10+ samples, medium: 3-9, low: 1-2)",
 			),
 	}),
-	execute: async ({ context }) => {
-		const { samples } = context;
+	execute: async (input) => {
+		const { samples } = input;
 
 		const zodType = inferLeafType(samples);
 

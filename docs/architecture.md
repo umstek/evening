@@ -43,15 +43,15 @@ Tracks memoized function invocations.
 
 ```typescript
 {
-  args_hash: string (PK)           // sha256(function_name + args_json)
-  function_name: string            // e.g., 'reddit.getPost', 'reddit.getImage'
-  args_json: string                // JSON.stringify(args) - MUST have consistent key order!
-  content_hash: string             // FK to content.hash
+	args_hash: string(PK); // sha256(function_name + args_json)
+	function_name: string; // e.g., 'reddit.getPost', 'reddit.getImage'
+	args_json: string; // JSON.stringify(args) - MUST have consistent key order!
+	content_hash: string; // FK to content.hash
 
-  // Timing metadata
-  created_at: timestamp            // First fetch time
-  last_accessed: timestamp         // Most recent cache hit
-  fetch_duration_ms: number        // Initial fetch duration
+	// Timing metadata
+	created_at: timestamp; // First fetch time
+	last_accessed: timestamp; // Most recent cache hit
+	fetch_duration_ms: number; // Initial fetch duration
 }
 ```
 
@@ -67,11 +67,11 @@ Registry of all scraped content files.
 
 ```typescript
 {
-  hash: string (PK)                // sha256 of file content
-  file_path: string                // Relative path: scraped/{hash}.{ext}
-  size_bytes: number               // File size
-  mime_type: string                // Content type (image/jpeg, application/json, etc.)
-  reference_count: number          // How many calls reference this content
+	hash: string(PK); // sha256 of file content
+	file_path: string; // Relative path: scraped/{hash}.{ext}
+	size_bytes: number; // File size
+	mime_type: string; // Content type (image/jpeg, application/json, etc.)
+	reference_count: number; // How many calls reference this content
 }
 ```
 
@@ -86,20 +86,20 @@ Registry of all scraped content files.
 ### Basic Usage
 
 ```typescript
-import { memoize } from './core/cache';
+import { memoize } from "./core/cache";
 
 class Reddit {
-  @memoize({ provider: 'reddit' })
-  async getPost({ subreddit, id, title }: GetPostParams) {
-    const response = await fetch(url, headers);
-    return response.json();
-  }
+	@memoize({ provider: "reddit" })
+	async getPost({ subreddit, id, title }: GetPostParams) {
+		const response = await fetch(url, headers);
+		return response.json();
+	}
 
-  @memoize({ provider: 'reddit' })
-  async getImage(url: string) {
-    const response = await fetch(url);
-    return response.arrayBuffer();
-  }
+	@memoize({ provider: "reddit" })
+	async getImage(url: string) {
+		const response = await fetch(url);
+		return response.arrayBuffer();
+	}
 }
 ```
 
@@ -134,38 +134,38 @@ Each content source (Reddit, Twitter, etc.) is a provider with memoized methods.
 ```typescript
 // src/reddit/index.ts
 export class Reddit {
-  @memoize({ provider: 'reddit' })
-  async getPost(params: GetPostParams) {
-    // Fetches post JSON from Reddit API
-  }
+	@memoize({ provider: "reddit" })
+	async getPost(params: GetPostParams) {
+		// Fetches post JSON from Reddit API
+	}
 
-  @memoize({ provider: 'reddit' })
-  async getMedia({ url }: GetMediaParams) {
-    // Fetches binary media content (images, videos)
-    // Returns ArrayBuffer
-  }
+	@memoize({ provider: "reddit" })
+	async getMedia({ url }: GetMediaParams) {
+		// Fetches binary media content (images, videos)
+		// Returns ArrayBuffer
+	}
 
-  @memoize({ provider: 'reddit' })
-  async getVideoWithYtDlp({ url }: GetMediaParams) {
-    // Fetches video using yt-dlp (handles audio+video merging)
-    // Returns ArrayBuffer
-  }
+	@memoize({ provider: "reddit" })
+	async getVideoWithYtDlp({ url }: GetMediaParams) {
+		// Fetches video using yt-dlp (handles audio+video merging)
+		// Returns ArrayBuffer
+	}
 
-  async getImage(params: GetPostParams) {
-    // Extracts image URL from post and fetches it
-    // Returns { metadata, content: ArrayBuffer }
-  }
+	async getImage(params: GetPostParams) {
+		// Extracts image URL from post and fetches it
+		// Returns { metadata, content: ArrayBuffer }
+	}
 
-  async getVideo(params: GetPostParams) {
-    // Extracts video URL from post and fetches it with yt-dlp
-    // Falls back to direct download if yt-dlp fails
-    // Returns { metadata, content: ArrayBuffer }
-  }
+	async getVideo(params: GetPostParams) {
+		// Extracts video URL from post and fetches it with yt-dlp
+		// Falls back to direct download if yt-dlp fails
+		// Returns { metadata, content: ArrayBuffer }
+	}
 
-  async getGallery(params: GetPostParams) {
-    // Extracts all images from gallery post and fetches them
-    // Returns Array<{ metadata, content: ArrayBuffer }>
-  }
+	async getGallery(params: GetPostParams) {
+		// Extracts all images from gallery post and fetches them
+		// Returns Array<{ metadata, content: ArrayBuffer }>
+	}
 }
 ```
 
@@ -185,7 +185,7 @@ The Reddit provider implements specialized methods for different media types:
 Low-level method that fetches binary content from any URL. Decorated with `@memoize` to cache downloaded media by URL.
 
 ```typescript
-const content = await reddit.getMedia({ url: 'https://i.redd.it/...' });
+const content = await reddit.getMedia({ url: "https://i.redd.it/..." });
 // Returns: ArrayBuffer
 ```
 
@@ -198,9 +198,9 @@ Extracts and downloads a single image from a Reddit post. Handles two cases:
 
 ```typescript
 const { metadata, content } = await reddit.getImage({
-  subreddit: 'pics',
-  id: '1abc123',
-  title: 'beautiful_sunset',
+	subreddit: "pics",
+	id: "1abc123",
+	title: "beautiful_sunset",
 });
 // metadata: { url, width?, height?, type: 'image' }
 // content: ArrayBuffer
@@ -211,6 +211,7 @@ const { metadata, content } = await reddit.getImage({
 Extracts and downloads a video from a Reddit post. Uses **yt-dlp** to handle audio+video merging, as Reddit often separates audio and video streams.
 
 **How it works:**
+
 1. Tries yt-dlp first (merges audio+video for best quality)
 2. Falls back to direct download if yt-dlp fails (video only, no audio)
 3. yt-dlp binary is lazily downloaded from GitHub releases on first use
@@ -218,9 +219,9 @@ Extracts and downloads a video from a Reddit post. Uses **yt-dlp** to handle aud
 
 ```typescript
 const { metadata, content } = await reddit.getVideo({
-  subreddit: 'videos',
-  id: '1xyz789',
-  title: 'amazing_video',
+	subreddit: "videos",
+	id: "1xyz789",
+	title: "amazing_video",
 });
 // metadata: { url, fallbackUrl?, hlsUrl?, dashUrl?, width?, height?, duration? }
 // content: ArrayBuffer (with audio+video merged)
@@ -234,9 +235,9 @@ Extracts and downloads all images from a Reddit gallery post. Processes `post.me
 
 ```typescript
 const items = await reddit.getGallery({
-  subreddit: 'pics',
-  id: '1def456',
-  title: 'photo_collection',
+	subreddit: "pics",
+	id: "1def456",
+	title: "photo_collection",
 });
 // Returns: Array<{ metadata: GalleryItem, content: ArrayBuffer }>
 // Each item has: { id, url, width?, height? }
@@ -265,6 +266,7 @@ The system includes a yt-dlp utility (`src/utils/yt-dlp.ts`) for robust video do
 **Why yt-dlp?**
 
 Reddit often serves video and audio as separate streams. Direct download only gets video (no audio). yt-dlp:
+
 1. Detects separate streams
 2. Downloads both audio and video
 3. Merges them into a single file
@@ -280,14 +282,14 @@ Since content relationships are stored in the JSON itself:
 
 ```typescript
 // Fetch post (cached)
-const post = await reddit.getPost({ subreddit: 'x', id: 'y' });
+const post = await reddit.getPost({ subreddit: "x", id: "y" });
 
 // Parse to find media URLs
 const imageUrls = extractImageUrls(post);
 
 // Fetch each image (cached if previously fetched)
 for (const url of imageUrls) {
-  await reddit.getMedia({ url });
+	await reddit.getMedia({ url });
 }
 
 // Export: Copy all referenced content
@@ -354,29 +356,34 @@ The current implementation provides building blocks (media methods), but the vis
 **Goal**: Automatically analyze fetched JSON structures and generate TypeScript types.
 
 **Implementation**:
+
 1. Use `quicktype-core` (already a dependency) to analyze JSON responses
 2. Generate TypeScript interfaces from fetched data
 3. Store type definitions alongside content for analysis
 4. Build a type registry to track discovered structures
 
 **Technical approach**:
+
 ```typescript
 import { quicktype, InputData, JSONSchemaInput } from "quicktype-core";
 
 async function analyzeJSON(json: unknown) {
-  const jsonInput = new JSONSchemaInput(new FetchingJSONSchemaStore());
-  await jsonInput.addSource({ name: "RedditPost", samples: [JSON.stringify(json)] });
+	const jsonInput = new JSONSchemaInput(new FetchingJSONSchemaStore());
+	await jsonInput.addSource({
+		name: "RedditPost",
+		samples: [JSON.stringify(json)],
+	});
 
-  const inputData = new InputData();
-  inputData.addInput(jsonInput);
+	const inputData = new InputData();
+	inputData.addInput(jsonInput);
 
-  const result = await quicktype({
-    inputData,
-    lang: "typescript",
-    rendererOptions: { "just-types": "true" }
-  });
+	const result = await quicktype({
+		inputData,
+		lang: "typescript",
+		rendererOptions: { "just-types": "true" },
+	});
 
-  return result.lines.join("\n");
+	return result.lines.join("\n");
 }
 ```
 
@@ -385,6 +392,7 @@ async function analyzeJSON(json: unknown) {
 **Goal**: Automatically identify URLs, media types, and downloadable content in JSON.
 
 **Implementation**:
+
 1. Traverse JSON objects recursively to find URL patterns
 2. Classify URLs by type:
    - Same-site links (safe to follow)
@@ -398,19 +406,20 @@ async function analyzeJSON(json: unknown) {
 4. Build a URL classification system
 
 **Technical approach**:
+
 ```typescript
 interface URLClassification {
-  url: string;
-  type: 'same-site' | 'external' | 'media' | 'api';
-  mediaType?: 'image' | 'video' | 'audio';
-  safe: boolean;
+	url: string;
+	type: "same-site" | "external" | "media" | "api";
+	mediaType?: "image" | "video" | "audio";
+	safe: boolean;
 }
 
 function classifyURLs(json: unknown, baseURL: string): URLClassification[] {
-  // Recursively traverse JSON
-  // Identify URL strings using regex
-  // Classify based on domain, extension, patterns
-  // Return structured classification
+	// Recursively traverse JSON
+	// Identify URL strings using regex
+	// Classify based on domain, extension, patterns
+	// Return structured classification
 }
 ```
 
@@ -419,6 +428,7 @@ function classifyURLs(json: unknown, baseURL: string): URLClassification[] {
 **Goal**: Determine which content is safe to download automatically.
 
 **Implementation**:
+
 1. Define download policies:
    - Same-site: Always safe
    - Known media hosts: Safe (imgur, gfycat, i.redd.it, v.redd.it)
@@ -428,19 +438,23 @@ function classifyURLs(json: unknown, baseURL: string): URLClassification[] {
 4. Handle authentication requirements
 
 **Policy engine**:
+
 ```typescript
 interface DownloadPolicy {
-  maxSizeBytes: number;
-  allowedDomains: string[];
-  blockedDomains: string[];
-  requiresApproval: (url: string) => boolean;
+	maxSizeBytes: number;
+	allowedDomains: string[];
+	blockedDomains: string[];
+	requiresApproval: (url: string) => boolean;
 }
 
-async function shouldDownload(url: string, policy: DownloadPolicy): Promise<boolean> {
-  // Check domain against allowed/blocked lists
-  // Check estimated size (HEAD request)
-  // Apply policy rules
-  // Return decision
+async function shouldDownload(
+	url: string,
+	policy: DownloadPolicy,
+): Promise<boolean> {
+	// Check domain against allowed/blocked lists
+	// Check estimated size (HEAD request)
+	// Apply policy rules
+	// Return decision
 }
 ```
 
@@ -449,6 +463,7 @@ async function shouldDownload(url: string, policy: DownloadPolicy): Promise<bool
 **Goal**: Use AI to make intelligent crawling decisions.
 
 **Implementation**:
+
 1. Integrate AI agent for decision-making:
    - Which links to follow
    - What media to download
@@ -462,39 +477,43 @@ async function shouldDownload(url: string, policy: DownloadPolicy): Promise<bool
 3. Execute AI decisions using existing building blocks
 
 **Agent interface**:
+
 ```typescript
 interface CrawlDecision {
-  followLinks: string[];
-  downloadMedia: string[];
-  skipURLs: string[];
-  reasoning: string;
+	followLinks: string[];
+	downloadMedia: string[];
+	skipURLs: string[];
+	reasoning: string;
 }
 
 async function getAICrawlDecision(
-  post: unknown,
-  context: CrawlContext
+	post: unknown,
+	context: CrawlContext,
 ): Promise<CrawlDecision> {
-  // Send JSON + context to AI
-  // Get structured decision
-  // Validate and execute using building blocks
+	// Send JSON + context to AI
+	// Get structured decision
+	// Validate and execute using building blocks
 }
 ```
 
 ### Phase 5: Building on Existing Methods
 
 **Current building blocks**:
+
 - `getPost()`: Fetch and cache JSON
 - `getMedia()`: Download binary content
 - `getVideoWithYtDlp()`: Download videos with audio
 - `getImage()`, `getVideo()`, `getGallery()`: Extract known media types
 
 **Integration**:
+
 1. AI identifies media URLs in JSON
 2. Classifier determines media type (image/video/gallery)
 3. Appropriate building block method is called
 4. All content is automatically cached and deduplicated
 
 **Example flow**:
+
 ```typescript
 // 1. Fetch post (cached)
 const post = await reddit.getPost(params);
@@ -510,11 +529,11 @@ const decision = await getAICrawlDecision(post, { urls, types });
 
 // 5. Execute using building blocks
 for (const url of decision.downloadMedia) {
-  if (isImage(url)) {
-    await reddit.getMedia({ url });
-  } else if (isVideo(url)) {
-    await reddit.getVideoWithYtDlp({ url });
-  }
+	if (isImage(url)) {
+		await reddit.getMedia({ url });
+	} else if (isVideo(url)) {
+		await reddit.getVideoWithYtDlp({ url });
+	}
 }
 ```
 
